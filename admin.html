@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>لوحة تحكم لابيسكا</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:#F6F5F2;color:#0B0B0B;line-height:1.6}
+header{background:#000;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+header b{font-size:18px}
+main{max-width:720px;margin:0 auto;padding:16px}
+.card{background:#fff;border:1px solid #D9D6CE;border-radius:12px;padding:14px;margin-bottom:12px}
+h2{font-size:17px;margin:0 0 10px}
+label{display:block;font-size:14px;color:#5C5A55;margin:10px 0 4px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #BDBAB2;border-radius:8px;font:inherit;background:#fff}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+button{font:inherit;border:0;border-radius:8px;padding:11px 14px;cursor:pointer;background:#D7AE55;color:#17120A;font-weight:700}
+button.sec{background:#fff;border:1px solid #BDBAB2;color:#0B0B0B;font-weight:500}
+button.red{background:#fff;border:1px solid #B3261E;color:#B3261E;font-weight:500}
+.full{width:100%}
+.item{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid #ECEAE4}
+.item:first-child{border-top:0}
+.item img,.ph{width:52px;height:70px;object-fit:cover;border-radius:6px;background:#000;flex:none}
+.item .t{flex:1;min-width:0}
+.item .t b{display:block}
+.item .t small{color:#5C5A55}
+.off{opacity:.5}
+.bar{position:sticky;bottom:0;background:#fff;border-top:1px solid #D9D6CE;padding:10px 16px;display:flex;gap:8px;max-width:none}
+.bar button{flex:1}
+.msg{padding:10px;border-radius:8px;margin:10px 0;font-size:14px}
+.ok{background:#E3F3E3;color:#1B5E20}.err{background:#FBE4E2;color:#8C1D18}.info{background:#ECEAE4}
+.hint{font-size:13px;color:#5C5A55}
+.chk{display:flex;align-items:center;gap:8px;margin-top:12px}.chk input{width:auto}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center;z-index:10}
+.overlay.on{display:flex}
+.sheet{background:#F6F5F2;width:100%;max-width:720px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px}
+#prev{width:110px;height:150px;object-fit:cover;border-radius:8px;background:#000;display:block;margin-top:6px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><b>لوحة تحكم لابيسكا</b><a href="./" style="color:#D7AE55;font-size:14px">شوف المتجر</a></header>
+<main>
+
+<div class="card" id="loginCard" hidden>
+  <h2>أول مرة؟ ادخل مفتاح الحفظ</h2>
+  <p class="hint">المفتاح ده بيخليك تحفظ التعديلات على المتجر. بيتخزن على جهازك بس. هتلاقي شرح عمله في الرسالة اللي بعتهالك.</p>
+  <label>المفتاح (يبدأ بـ github_pat_)</label>
+  <input id="tok" type="password" autocomplete="off" placeholder="github_pat_...">
+  <button class="full" style="margin-top:10px" onclick="saveToken()">حفظ المفتاح</button>
+</div>
+
+<div id="msg"></div>
+
+<div id="app" hidden>
+  <div class="card">
+    <h2>العطور</h2>
+    <div id="list"></div>
+    <button class="full" style="margin-top:10px" onclick="openEdit(-1)">+ إضافة عطر جديد</button>
+  </div>
+
+  <div class="card">
+    <h2>إعدادات المتجر</h2>
+    <label>رقم الواتساب (بكود الدولة، مثال 201505734330)</label>
+    <input id="wa" inputmode="numeric">
+    <label>العملة</label>
+    <input id="cur">
+    <label>فيسبوك (رابط)</label><input id="fb" dir="ltr" placeholder="https://...">
+    <label>انستجرام (رابط)</label><input id="ig" dir="ltr" placeholder="https://...">
+    <label>تيك توك (رابط)</label><input id="tt" dir="ltr" placeholder="https://...">
+    <label class="chk"><input type="checkbox" id="demo"> اظهر شريط "نسخة تجريبية" في المتجر</label>
+  </div>
+
+  <div class="card">
+    <h2>خيارات أخرى</h2>
+    <button class="sec full" onclick="copyJson()">نسخ البيانات (JSON)</button>
+    <button class="sec full" style="margin-top:8px" onclick="logout()">مسح المفتاح من الجهاز</button>
+  </div>
+  <div style="height:70px"></div>
+  <div class="bar"><button onclick="publish()" id="pubBtn">حفظ ونشر التعديلات</button></div>
+</div>
+</main>
+
+<div class="overlay" id="ov"><div class="sheet">
+  <h2 id="edTitle">عطر</h2>
+  <label>اسم العطر</label><input id="f_name">
+  <label>القسم</label><select id="f_gender"><option value="">— اختار —</option><option>رجالي</option><option>حريمي</option><option>للجنسين</option></select>
+  <label>النوع</label><select id="f_type"><option value="">— اختار —</option><option>ديزاين</option><option>نيش</option></select>
+  <label>العائلة العطرية (اختياري، مثال: خشبي، شرقي، فريش)</label><input id="f_family" list="fams">
+  <datalist id="fams"></datalist>
+  <label>المكونات (افصل بينها بفاصلة)</label><input id="f_notes" placeholder="عود، عنبر، مسك">
+  <label>الأسعار (سيب الحجم فاضي لو مش متاح)</label>
+  <div class="row">
+    <div><small>30 مل</small><input id="f_s30" inputmode="numeric"></div>
+    <div><small>50 مل</small><input id="f_s50" inputmode="numeric"></div>
+    <div><small>100 مل</small><input id="f_s100" inputmode="numeric"></div>
+  </div>
+  <label>صورة العطر (اختياري)</label>
+  <input type="file" id="f_img" accept="image/*">
+  <img id="prev" hidden alt="">
+  <button class="sec" id="rmImg" style="margin-top:6px" hidden onclick="clearImg()">إزالة الصورة</button>
+  <label class="chk"><input type="checkbox" id="f_av" checked> متاح للبيع</label>
+  <div style="display:flex;gap:8px;margin-top:16px">
+    <button style="flex:1" onclick="saveItem()">تم</button>
+    <button class="sec" style="flex:1" onclick="closeEdit()">إلغاء</button>
+  </div>
+  <button class="red full" id="delBtn" style="margin-top:10px" onclick="delItem()">حذف العطر</button>
+</div></div>
+
+<script>
+var REPO='labisca-perfumes/labisca-perfumes.github.io', BRANCH='main';
+var data=null, idx=-1, pendingImg=null, curImg='', dirty=false;
+var $=function(i){return document.getElementById(i)};
+function msg(t,c){ $('msg').innerHTML=t?'<div class="msg '+(c||'info')+'">'+esc(t)+'</div>':''; }
+function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function getTok(){try{return localStorage.getItem('lab-tok')||''}catch(e){return ''}}
+function saveToken(){var t=$('tok').value.trim(); if(!t){return} try{localStorage.setItem('lab-tok',t)}catch(e){} init();}
+function logout(){try{localStorage.removeItem('lab-tok')}catch(e){} location.reload();}
+function api(path,opt){
+  opt=opt||{}; opt.headers=Object.assign({'Authorization':'Bearer '+getTok(),'Accept':'application/vnd.github+json'},opt.headers||{});
+  return fetch('https://api.github.com/repos/'+REPO+'/contents/'+path+(opt.method==='PUT'?'':'?ref='+BRANCH+'&t='+Date.now()),opt);
+}
+function b64(str){return btoa(unescape(encodeURIComponent(str)))}
+function unb64(b){return decodeURIComponent(escape(atob(b.replace(/\n/g,''))))}
+
+async function init(){
+  if(!getTok()){ $('loginCard').hidden=false; $('app').hidden=true; }
+  else{ $('loginCard').hidden=true; }
+  try{
+    var r=await fetch('products.json?'+Date.now(),{cache:'no-store'});
+    data=await r.json();
+  }catch(e){ data={demo:true,whatsapp:'201505734330',currency:'ج.م',social:{},products:[]}; msg('مقدرتش أقرأ البيانات الحالية، بدأت بقائمة فاضية.','err'); }
+  data.products=data.products||[]; data.social=data.social||{};
+  if(getTok()){ $('app').hidden=false; fill(); renderList(); }
+}
+function fill(){
+  $('wa').value=data.whatsapp||''; $('cur').value=data.currency||'ج.م';
+  $('fb').value=data.social.facebook||''; $('ig').value=data.social.instagram||''; $('tt').value=data.social.tiktok||'';
+  $('demo').checked=!!data.demo;
+}
+function readSettings(){
+  data.whatsapp=$('wa').value.replace(/\D/g,''); data.currency=$('cur').value.trim()||'ج.م';
+  data.social={facebook:$('fb').value.trim(),instagram:$('ig').value.trim(),tiktok:$('tt').value.trim()};
+  data.demo=$('demo').checked;
+}
+function renderList(){
+  $('list').innerHTML=data.products.length?data.products.map(function(p,i){
+    var pr=[30,50,100].filter(function(k){return p.sizes&&p.sizes[k]>0}).map(function(k){return k+'مل: '+p.sizes[k]}).join(' | ');
+    return '<div class="item'+(p.available===false?' off':'')+'">'+(p.image?'<img src="'+esc(p.image)+'" alt="">':'<div class="ph"></div>')
+      +'<div class="t"><b>'+esc(p.name)+(p.available===false?' (مخفي)':'')+'</b><small>'+esc([p.gender,p.type,p.family].filter(Boolean).join(' · '))+' · '+esc(pr)+'</small></div>'
+      +'<button class="sec" onclick="openEdit('+i+')">تعديل</button></div>';
+  }).join(''):'<p class="hint">مفيش عطور لسه. اضغط إضافة.</p>';
+  var fs=[]; data.products.forEach(function(p){if(p.family&&fs.indexOf(p.family)<0)fs.push(p.family)});
+  $('fams').innerHTML=fs.map(function(f){return '<option value="'+esc(f)+'">'}).join('');
+}
+function openEdit(i){
+  idx=i; pendingImg=null; var p=i>=0?data.products[i]:{sizes:{},notes:[],available:true,image:''};
+  curImg=p.image||'';
+  $('edTitle').textContent=i>=0?'تعديل عطر':'عطر جديد';
+  $('f_name').value=p.name||''; $('f_family').value=p.family||''; $('f_gender').value=p.gender||''; $('f_type').value=p.type||''; $('f_notes').value=(p.notes||[]).join('، ');
+  $('f_s30').value=p.sizes[30]||''; $('f_s50').value=p.sizes[50]||''; $('f_s100').value=p.sizes[100]||'';
+  $('f_av').checked=p.available!==false; $('f_img').value='';
+  showPrev(curImg); $('delBtn').hidden=i<0; $('ov').classList.add('on');
+}
+function showPrev(src){ $('prev').hidden=!src; $('rmImg').hidden=!src; if(src)$('prev').src=src; }
+function closeEdit(){ $('ov').classList.remove('on'); }
+function clearImg(){ curImg=''; pendingImg=null; $('f_img').value=''; showPrev(''); }
+$('f_img').addEventListener('change',function(){
+  var f=this.files[0]; if(!f)return;
+  var rd=new FileReader();
+  rd.onload=function(){
+    var im=new Image();
+    im.onload=function(){
+      var W=800, sc=Math.min(1,W/im.width), c=document.createElement('canvas');
+      c.width=Math.round(im.width*sc); c.height=Math.round(im.height*sc);
+      c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+      pendingImg=c.toDataURL('image/jpeg',0.85); showPrev(pendingImg);
+    };
+    im.src=rd.result;
+  };
+  rd.readAsDataURL(f);
+});
+function slug(s){ var x=s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''); return (x||'p')+'-'+Date.now().toString(36); }
+function saveItem(){
+  var name=$('f_name').value.trim(); if(!name){alert('اكتب اسم العطر');return}
+  var sizes={}; [30,50,100].forEach(function(k){var v=Number($('f_s'+k).value.replace(/[^\d.]/g,'')); if(v>0)sizes[k]=v});
+  if(!Object.keys(sizes).length){alert('اكتب سعر لحجم واحد على الأقل');return}
+  var old=idx>=0?data.products[idx]:null;
+  var p={id:old?old.id:slug(name),name:name,family:$('f_family').value.trim(),gender:$('f_gender').value,type:$('f_type').value,
+    notes:$('f_notes').value.split(/[,،]/).map(function(x){return x.trim()}).filter(Boolean),
+    sizes:sizes,image:curImg,available:$('f_av').checked};
+  if(pendingImg){p.image=pendingImg; p._new=true;}
+  if(idx>=0)data.products[idx]=p; else data.products.push(p);
+  dirty=true; closeEdit(); renderList(); msg('اتعدل. لازم تضغط "حفظ ونشر التعديلات" تحت عشان يظهر في المتجر.','info');
+}
+function delItem(){ if(idx<0||!confirm('تحذف العطر ده؟'))return; data.products.splice(idx,1); dirty=true; closeEdit(); renderList(); msg('اتحذف. اضغط "حفظ ونشر التعديلات".','info'); }
+function cleanData(){
+  readSettings();
+  return JSON.stringify({demo:data.demo,whatsapp:data.whatsapp,currency:data.currency,social:data.social,
+    products:data.products.map(function(p){var o=Object.assign({},p);delete o._new;return o})},null,2);
+}
+function copyJson(){
+  var t=cleanData();
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){msg('اتنسخ.','ok')}).catch(function(){prompt('انسخ النص ده:',t)});
+}
+async function put(path,contentB64,message){
+  var sha=null, g=await api(path);
+  if(g.ok){ sha=(await g.json()).sha; }
+  var body={message:message,content:contentB64,branch:BRANCH}; if(sha)body.sha=sha;
+  var r=await api(path,{method:'PUT',body:JSON.stringify(body)});
+  if(!r.ok){ var e=await r.json().catch(function(){return{}}); throw new Error(r.status+' '+(e.message||'')); }
+}
+async function publish(){
+  var btn=$('pubBtn'); btn.disabled=true; btn.textContent='جاري الحفظ...'; msg('');
+  try{
+    readSettings();
+    for(var i=0;i<data.products.length;i++){
+      var p=data.products[i];
+      if(p._new && p.image.indexOf('data:')===0){
+        var path='img/'+p.id+'-'+Date.now().toString(36)+'.jpg';
+        await put(path,p.image.split(',')[1],'add image '+p.name);
+        p.image=path; delete p._new;
+      }
+    }
+    await put('products.json',b64(cleanData()),'update products');
+    dirty=false; renderList();
+    msg('تم الحفظ. التعديلات هتظهر في المتجر خلال دقيقة تقريباً.','ok');
+  }catch(e){
+    var m=String(e.message||e);
+    msg('معرفتش أحفظ ('+m+'). '+(/401|403|404/.test(m)?'اتأكد إن المفتاح صح وإن صلاحيته Contents: Read and write على المتجر.':'جرب تاني.'),'err');
+  }
+  btn.disabled=false; btn.textContent='حفظ ونشر التعديلات';
+}
+window.addEventListener('beforeunload',function(e){if(dirty){e.preventDefault();e.returnValue=''}});
+init();
+</script>
+</body>
+</html>
