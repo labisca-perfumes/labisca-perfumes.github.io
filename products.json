@@ -37,6 +37,21 @@
       },
       "image": "img/p-mx1zgefp-mx1zgfoz.jpg",
       "available": true
+    },
+    {
+      "id": "p-mx1zqcu3",
+      "name": "بكرات روج",
+      "family": "",
+      "gender": "للجنسين",
+      "type": "نيش",
+      "notes": [],
+      "sizes": {
+        "30": 230,
+        "50": 380,
+        "100": 700
+      },
+      "image": "img/p-mx1zqcu3-mx1zqed9.jpg",
+      "available": true
     }
   ]
 }
